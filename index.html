@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Checklist · Grupo LLE</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0e17;--sur:#111827;--sur2:#1a2235;
+  --bdr:rgba(255,255,255,0.07);--bdr2:rgba(255,255,255,0.13);
+  --txt:#f0f4ff;--mut:#7a8499;
+  --grn:#00e5a0;--blu:#0077ff;--red:#ff3d5a;--yel:#ffc43d;--orn:#ff6b35;
+  --fh:'Syne',sans-serif;--fm:'DM Mono',monospace;
+}
+body{background:var(--bg);color:var(--txt);font-family:var(--fm);font-size:13px;line-height:1.6;min-height:100vh}
+/* HEADER */
+header{border-bottom:1px solid var(--bdr);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:rgba(10,14,23,0.97);backdrop-filter:blur(10px);z-index:100}
+.logo{display:flex;align-items:center;gap:12px}
+.badge-lle{background:var(--grn);color:#0a0e17;font-family:var(--fh);font-weight:800;font-size:14px;padding:4px 10px;border-radius:4px;letter-spacing:1px}
+.hd-title{font-family:var(--fh);font-weight:700;font-size:16px}
+.hd-sub{font-size:11px;color:var(--mut)}
+.hd-right{display:flex;align-items:center;gap:14px}
+.live{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--grn)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--grn);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+#ts{color:var(--mut);font-size:11px}
+/* FILTERS */
+.fbar{padding:12px 32px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--bdr);background:var(--sur)}
+.flbl{color:var(--mut);font-size:10px;letter-spacing:.8px;text-transform:uppercase}
+select,input[type=date]{background:var(--sur2);border:1px solid var(--bdr2);color:var(--txt);font-family:var(--fm);font-size:12px;padding:6px 10px;border-radius:6px;cursor:pointer;outline:none;transition:border-color .2s}
+select:hover,input[type=date]:hover{border-color:var(--grn)}
+.btn-lp{background:transparent;border:1px solid var(--bdr2);color:var(--mut);font-family:var(--fm);font-size:11px;padding:6px 12px;border-radius:6px;cursor:pointer;transition:all .2s}
+.btn-lp:hover{border-color:var(--orn);color:var(--orn)}
+/* MAIN */
+main{padding:24px 32px;max-width:1440px;margin:0 auto}
+/* KPI GRID */
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:20px}
+.kcard{background:var(--sur);border:1px solid var(--bdr);border-radius:10px;padding:15px 17px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
+.kcard:hover{transform:translateY(-2px);border-color:var(--bdr2)}
+.kcard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kg::before{background:var(--grn)}.kb::before{background:var(--blu)}.kr::before{background:var(--red)}.ky::before{background:var(--yel)}.ko::before{background:var(--orn)}
+.klbl{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.kval{font-family:var(--fh);font-size:28px;font-weight:800;line-height:1;margin-bottom:3px}
+.kg .kval{color:var(--grn)}.kb .kval{color:var(--blu)}.kr .kval{color:var(--red)}.ky .kval{color:var(--yel)}.ko .kval{color:var(--orn)}
+.ksub{font-size:11px;color:var(--mut)}
+/* ROWS */
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+.r1{margin-bottom:16px}
+/* PANEL */
+.panel{background:var(--sur);border:1px solid var(--bdr);border-radius:10px;overflow:hidden}
+.ph{padding:12px 16px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between}
+.pt{font-family:var(--fh);font-weight:700;font-size:13px}
+.tag{font-size:10px;padding:3px 8px;border-radius:4px;font-weight:500;letter-spacing:.4px}
+.tg{background:rgba(0,229,160,.12);color:var(--grn)}
+.tr{background:rgba(255,61,90,.12);color:var(--red)}
+.tb2{background:rgba(0,119,255,.12);color:var(--blu)}
+.ty{background:rgba(255,196,61,.12);color:var(--yel)}
+.pb{padding:16px}
+/* CHART WRAP */
+.cw{position:relative;width:100%}
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--mut);padding:7px 10px;border-bottom:1px solid var(--bdr);font-weight:500}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--bdr);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--sur2)}
+.prow{display:flex;align-items:center;gap:8px}
+.btrk{flex:1;height:4px;background:var(--sur2);border-radius:2px;overflow:hidden;min-width:50px}
+.bfil{height:100%;border-radius:2px;transition:width .5s}
+/* PROB ITEM */
+.pi{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--sur2);border-radius:8px;border-left:3px solid var(--red);margin-bottom:8px}
+.pi:hover{border-left-color:var(--orn)}
+.pn{font-weight:500;font-size:12px}
+.pd{font-size:11px;color:var(--mut);margin-top:2px}
+.pc{font-family:var(--fh);font-size:22px;font-weight:800;color:var(--red)}
+/* TURNO */
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tcrd{background:var(--sur2);border-radius:8px;padding:15px;border-top:3px solid}
+.trow{display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px}
+.tl{color:var(--mut)}
+/* GESTOR */
+.gr{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bdr)}
+.gr:last-child{border-bottom:none}
+.gn{font-size:12px;font-weight:500}
+.gs{font-size:11px;color:var(--mut)}
+/* OBS */
+.oi{padding:10px 14px;background:var(--sur2);border-radius:8px;border-left:3px solid var(--yel);margin-bottom:8px}
+.om{font-size:10px;color:var(--mut);margin-bottom:3px}
+.ot{font-size:12px}
+/* LOADING / ERROR */
+.ld{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px;color:var(--mut);text-align:center}
+.sp{width:28px;height:28px;border:2px solid var(--bdr2);border-top-color:var(--grn);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err-box{background:rgba(255,61,90,.08);border:1px solid rgba(255,61,90,.25);border-radius:8px;padding:16px 20px;color:var(--red);font-size:12px;line-height:1.8}
+.err-box a{color:var(--yel);text-decoration:underline}
+footer{text-align:center;padding:20px;color:var(--mut);font-size:11px;border-top:1px solid var(--bdr);margin-top:8px}
+@media(max-width:860px){
+  header,main,.fbar{padding-left:16px;padding-right:16px}
+  .r2,.r3{grid-template-columns:1fr}
+  .kgrid{grid-template-columns:repeat(2,1fr)}
+  .tgrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="badge-lle">LLE</span>
+    <div>
+      <div class="hd-title">Checklist · Equipamentos</div>
+      <div class="hd-sub">Empilhadeiras &amp; Transpaleteiras</div>
+    </div>
+  </div>
+  <div class="hd-right">
+    <span class="live"><span class="dot"></span>AO VIVO</span>
+    <span id="ts">carregando…</span>
+  </div>
+</header>
+
+<div class="fbar">
+  <span class="flbl">Filtros:</span>
+  <select id="fg"><option value="">Todos os gestores</option></select>
+  <select id="fe"><option value="">Todos equipamentos</option></select>
+  <select id="ff"><option value="">Nº Frota</option></select>
+  <select id="fc"><option value="">Todos colaboradores</option></select>
+  <input type="date" id="fd" title="De">
+  <input type="date" id="fa" title="Até">
+  <button class="btn-lp" onclick="resetF()">↺ Limpar</button>
+</div>
+
+<main>
+  <div id="err-area"></div>
+
+  <div class="kgrid" id="kpi">
+    <div class="ld" style="grid-column:1/-1"><div class="sp"></div><span>Buscando dados da planilha…</span></div>
+  </div>
+
+  <div class="r2">
+    <div class="panel">
+      <div class="ph"><span class="pt">Efetividade por Colaborador</span><span class="tag tb2">% conformidade</span></div>
+      <div class="pb"><div class="cw" style="height:300px"><canvas id="cc" role="img" aria-label="Conformidade por colaborador"></canvas></div></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><span class="pt">Comparativo de Turno</span><span class="tag ty">Manhã vs Tarde</span></div>
+      <div class="pb" id="turno-b"><div class="ld"><div class="sp"></div></div></div>
+    </div>
+  </div>
+
+  <div class="r2">
+    <div class="panel">
+      <div class="ph"><span class="pt">Equipamentos com Problemas</span><span class="tag tr">NOK detectados</span></div>
+      <div class="pb" id="equip-b"><div class="ld"><div class="sp"></div></div></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><span class="pt">Itens com Mais Falhas</span><span class="tag tr">ranking</span></div>
+      <div class="pb"><div class="cw" style="height:300px"><canvas id="ci" role="img" aria-label="Itens com mais falhas"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="r3">
+    <div class="panel">
+      <div class="ph"><span class="pt">Checks por Dia da Semana</span><span class="tag tg">frequência</span></div>
+      <div class="pb"><div class="cw" style="height:190px"><canvas id="cs" role="img" aria-label="Checks por dia da semana"></canvas></div></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><span class="pt">Conformidade Diária</span><span class="tag tg">tendência</span></div>
+      <div class="pb"><div class="cw" style="height:190px"><canvas id="ct" role="img" aria-label="Tendência diária"></canvas></div></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><span class="pt">Por Gestor</span><span class="tag tb2">equipes</span></div>
+      <div class="pb" id="gestor-b"><div class="ld"><div class="sp"></div></div></div>
+    </div>
+  </div>
+
+  <div class="r1">
+    <div class="panel">
+      <div class="ph"><span class="pt">Heatmap · Item × Equipamento</span><span class="tag tr">concentração de falhas</span></div>
+      <div class="pb" id="heatmap-b" style="overflow-x:auto"><div class="ld"><div class="sp"></div></div></div>
+    </div>
+  </div>
+
+  <div class="r1">
+    <div class="panel">
+      <div class="ph"><span class="pt">Detalhamento por Colaborador</span><span class="tag tg">tabela completa</span></div>
+      <div class="pb" style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Colaborador</th><th>Gestor</th><th>Checks</th><th>Conform.</th><th>Não Conf.</th><th>Efetividade</th></tr></thead>
+          <tbody id="tbody"><tr><td colspan="7" style="text-align:center;color:var(--mut);padding:24px">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="r1" id="obs-sec" style="display:none">
+    <div class="panel">
+      <div class="ph"><span class="pt">Observações Registradas</span><span class="tag ty">campo livre</span></div>
+      <div class="pb" id="obs-b"></div>
+    </div>
+  </div>
+</main>
+
+<footer>Dashboard Qualidade · Grupo LLE &nbsp;·&nbsp; Fonte: Google Sheets &nbsp;·&nbsp; <span id="fts"></span></footer>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  CONFIG
+// ═══════════════════════════════════════════════════════
+const SHEET_ID  = "2PACX-1vRASJcnOgHqeLkCCdJJUBiIxGI0eb-1N9ZHl_TSawvDA-qdpMQQfIjCnQSMa0AszRMlHgvjWP16_RtC";
+const GID       = "0";
+const SHEET_URL = `https://docs.google.com/spreadsheets/d/e/${SHEET_ID}/pub?gid=${GID}&single=true&output=csv`;
+
+// Proxy CORS público — tenta em ordem até um funcionar
+const PROXIES = [
+  url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+  url => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+  url => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
+];
+
+// Colunas meta (não são itens do checklist)
+const META = new Set([
+  "QRCODE","NOME COMPLETO","GESTOR","EQUIPAMENTO","Nº FROTA",
+  "HORIMETRO","DATA REGISTRO","ASSINATURA","OBSERVAÇÕES","capa"
+]);
+
+// Mapeamento de colunas
+const CN="NOME COMPLETO", CG="GESTOR", CE="EQUIPAMENTO",
+      CF="Nº FROTA", CD="DATA REGISTRO", CO="OBSERVAÇÕES";
+
+// ═══════════════════════════════════════════════════════
+//  ESTADO
+// ═══════════════════════════════════════════════════════
+let raw=[], filt=[], iCols=[];
+const CH={};
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("fts").textContent = "Gerado em " + new Date().toLocaleString("pt-BR");
+  fetchWithProxy(0);
+  ["fg","fe","ff","fc","fd","fa"].forEach(id =>
+    document.getElementById(id).addEventListener("change", applyF));
+});
+
+async function fetchWithProxy(idx) {
+  if (idx >= PROXIES.length) {
+    showErr("Não foi possível carregar os dados após " + PROXIES.length + " tentativas de proxy.<br>" +
+      "Verifique se a planilha está <strong>publicada na web como CSV</strong> (Arquivo → Compartilhar → Publicar na web).");
+    return;
+  }
+  const proxyUrl = PROXIES[idx](SHEET_URL);
+  try {
+    const res = await fetch(proxyUrl);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const text = await res.text();
+    if (!text || text.trim().length < 10) throw new Error("Resposta vazia");
+    processCSV(text);
+  } catch(e) {
+    console.warn("Proxy " + idx + " falhou:", e.message, "— tentando próximo…");
+    fetchWithProxy(idx + 1);
+  }
+}
+
+function processCSV(csvText) {
+  const lines = csvText.trim().split("\n");
+  if (lines.length < 2) { showErr("Planilha vazia ou sem dados."); return; }
+
+  // Parse cabeçalho
+  const headers = parseCSVLine(lines[0]);
+  iCols = headers.filter(h => h && !META.has(h.trim()));
+
+  // Parse linhas
+  raw = [];
+  for (let i = 1; i < lines.length; i++) {
+    const vals = parseCSVLine(lines[i]);
+    if (vals.every(v => !v.trim())) continue; // pula linhas vazias
+    const row = {};
+    headers.forEach((h, j) => { row[h.trim()] = (vals[j] || "").trim(); });
+    raw.push(row);
+  }
+
+  if (!raw.length) { showErr("Nenhuma linha de dados encontrada."); return; }
+
+  document.getElementById("err-area").innerHTML = "";
+  document.getElementById("ts").textContent = "Atualizado: " + new Date().toLocaleTimeString("pt-BR");
+  buildFilters();
+  applyF();
+}
+
+// Parser CSV robusto (lida com campos entre aspas e vírgulas)
+function parseCSVLine(line) {
+  const result = [], re = /("(?:[^"]|"")*"|[^,]*),?/g;
+  let m;
+  while ((m = re.exec(line)) !== null) {
+    if (m.index === line.length) break;
+    let val = m[1];
+    if (val.startsWith('"') && val.endsWith('"'))
+      val = val.slice(1, -1).replace(/""/g, '"');
+    result.push(val);
+  }
+  return result;
+}
+
+function showErr(msg) {
+  document.getElementById("kpi").innerHTML = "";
+  document.getElementById("err-area").innerHTML =
+    `<div class="err-box" style="margin-bottom:20px">
+      ⚠️ &nbsp;<strong>Erro ao carregar dados</strong><br>${msg}<br><br>
+      <strong>Como corrigir:</strong> No Google Sheets, vá em
+      <em>Arquivo → Compartilhar → Publicar na web</em>,
+      selecione a aba e formato <strong>CSV</strong> e clique em <strong>Publicar</strong>.
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  FILTROS
+// ═══════════════════════════════════════════════════════
+function buildFilters() {
+  popSel("fg", uniq(raw, CG));
+  popSel("fe", uniq(raw, CE));
+  popSel("ff", uniq(raw, CF));
+  popSel("fc", uniq(raw, CN));
+}
+function popSel(id, opts) {
+  const s = document.getElementById(id), cur = s.value;
+  while (s.options.length > 1) s.remove(1);
+  opts.forEach(o => s.add(new Option(o, o)));
+  if (cur) s.value = cur;
+}
+function uniq(data, col) {
+  return [...new Set(data.map(r => (r[col]||"").trim()))].filter(Boolean).sort();
+}
+function parseDt(v) {
+  if (!v) return "";
+  const m = v.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : v.substring(0,10);
+}
+function applyF() {
+  const gs=get("fg"), eq=get("fe"), fr=get("ff"), co=get("fc"),
+        de=get("fd"), at=get("fa");
+  filt = raw.filter(r => {
+    if (gs && (r[CG]||"").trim() !== gs) return false;
+    if (eq && (r[CE]||"").trim() !== eq) return false;
+    if (fr && (r[CF]||"").trim() !== fr) return false;
+    if (co && (r[CN]||"").trim() !== co) return false;
+    if (de || at) {
+      const d = parseDt(r[CD]);
+      if (de && d < de) return false;
+      if (at && d > at) return false;
+    }
+    return true;
+  });
+  render();
+}
+function resetF() {
+  ["fg","fe","ff","fc","fd","fa"].forEach(id => document.getElementById(id).value = "");
+  applyF();
+}
+function get(id) { return document.getElementById(id).value; }
+
+// ═══════════════════════════════════════════════════════
+//  CLASSIFICAÇÃO DE VALORES
+//  Aceita: Conforme / Não Conforme / OK / NOK e variações
+// ═══════════════════════════════════════════════════════
+function isConf(v) {
+  const u = (v||"").trim().toUpperCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,""); // remove acentos
+  return u === "CONFORME" || u === "OK" || u === "S" || u === "SIM" || u === "C";
+}
+function isNConf(v) {
+  const u = (v||"").trim().toUpperCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  return u === "NAO CONFORME" || u === "NOK" || u === "N" || u === "NAO" || u === "NC"
+      || u === "INCONFORMIDADE" || u.startsWith("NAO CONF");
+}
+
+// ═══════════════════════════════════════════════════════
+//  DETECÇÃO DE TURNO (por hora do DATA REGISTRO)
+// ═══════════════════════════════════════════════════════
+function getTurno(row) {
+  const m = (row[CD]||"").match(/(\d{1,2}):(\d{2})/);
+  if (m) {
+    const h = parseInt(m[1]);
+    return h >= 6 && h < 14 ? "Manhã" : h >= 14 && h < 22 ? "Tarde" : "Noite";
+  }
+  return null;
+}
+
+// ═══════════════════════════════════════════════════════
+//  CALCULAR STATS
+// ═══════════════════════════════════════════════════════
+function calcStats(data) {
+  let totC=0, totNC=0;
+  const bC={}, bE={}, bI={}, bG={};
+  const bT={"Manhã":{c:0,nc:0,checks:0},"Tarde":{c:0,nc:0,checks:0}};
+  const bS={0:0,1:0,2:0,3:0,4:0,5:0,6:0}, bD={}, hm={};
+
+  data.forEach(row => {
+    const nome   = (row[CN]||"?").trim();
+    const equip  = (row[CE]||"?").trim();
+    const gestor = (row[CG]||"?").trim();
+    const frota  = (row[CF]||"?").trim();
+    const dStr   = parseDt(row[CD]);
+    const turno  = getTurno(row);
+
+    if (!bC[nome])    bC[nome]    = {c:0,nc:0,checks:0,gestor};
+    if (!bE[equip])   bE[equip]   = {c:0,nc:0,checks:0,frotas:new Set()};
+    if (!bG[gestor])  bG[gestor]  = {c:0,nc:0,checks:0,colabs:new Set()};
+
+    bC[nome].checks++; bE[equip].checks++;
+    bE[equip].frotas.add(frota);
+    bG[gestor].checks++; bG[gestor].colabs.add(nome);
+    if (turno && bT[turno]) bT[turno].checks++;
+
+    if (dStr) {
+      try { const dt=new Date(dStr+"T12:00:00"); bS[dt.getDay()]=(bS[dt.getDay()]||0)+1; } catch(e){}
+      if (!bD[dStr]) bD[dStr]={c:0,nc:0};
+    }
+
+    iCols.forEach(item => {
+      const v  = row[item]||"";
+      const c  = isConf(v);
+      const nc = isNConf(v);
+      if (!c && !nc) return;
+      if (!bI[item])        bI[item]       = {c:0,nc:0};
+      if (!hm[item])        hm[item]       = {};
+      if (!hm[item][equip]) hm[item][equip]= 0;
+      if (c) {
+        totC++;
+        bC[nome].c++; bE[equip].c++; bG[gestor].c++; bI[item].c++;
+        if (turno && bT[turno]) bT[turno].c++;
+        if (dStr) bD[dStr].c++;
+      } else {
+        totNC++;
+        bC[nome].nc++; bE[equip].nc++; bG[gestor].nc++; bI[item].nc++;
+        hm[item][equip]++;
+        if (turno && bT[turno]) bT[turno].nc++;
+        if (dStr) bD[dStr].nc++;
+      }
+    });
+  });
+
+  return { total:data.length, totC, totNC, totItens:totC+totNC, bC, bE, bI, bG, bT, bS, bD, hm };
+}
+
+// ═══════════════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════════════
+function render() {
+  const s = calcStats(filt);
+  rKPI(s); rColab(s); rTurno(s); rEquip(s); rItens(s);
+  rSemana(s); rTrend(s); rGestor(s); rHeatmap(s); rTabela(s); rObs(filt);
+}
+
+// — KPI —
+function rKPI(s) {
+  const taxa = s.totItens ? (s.totC/s.totItens*100).toFixed(1) : "—";
+  const eqP  = Object.values(s.bE).filter(e=>e.nc>0).length;
+  const frotas = [...new Set(filt.map(r=>(r[CF]||"").trim()))].filter(Boolean).length;
+  document.getElementById("kpi").innerHTML = `
+    <div class="kcard kb"><div class="klbl">Total de Checks</div><div class="kval">${s.total}</div><div class="ksub">registros no período</div></div>
+    <div class="kcard kg"><div class="klbl">Taxa Conformidade</div><div class="kval">${taxa}%</div><div class="ksub">${s.totC} Conf. de ${s.totItens} itens</div></div>
+    <div class="kcard kr"><div class="klbl">Não Conformidades</div><div class="kval">${s.totNC}</div><div class="ksub">itens com problema</div></div>
+    <div class="kcard ko"><div class="klbl">Equip. c/ Problema</div><div class="kval">${eqP}</div><div class="ksub">de ${Object.keys(s.bE).length} equipamentos</div></div>
+    <div class="kcard ky"><div class="klbl">Colaboradores</div><div class="kval">${Object.keys(s.bC).length}</div><div class="ksub">realizaram checks</div></div>
+    <div class="kcard kb"><div class="klbl">Frotas Verificadas</div><div class="kval">${frotas}</div><div class="ksub">números de frota</div></div>`;
+}
+
+// — COLABORADOR —
+function rColab(s) {
+  const sorted = Object.entries(s.bC)
+    .map(([n,v])=>({n, pct: v.c+v.nc ? (v.c/(v.c+v.nc)*100) : 0}))
+    .sort((a,b)=>b.pct-a.pct).slice(0,14);
+  const vals   = sorted.map(x=>parseFloat(x.pct.toFixed(1)));
+  const labels = sorted.map(x=>{const p=x.n.split(" "); return p[0]+" "+(p[1]||"").charAt(0)+"."});
+  const h = Math.max(sorted.length*34+60, 200);
+  document.getElementById("cc").parentElement.style.height = h+"px";
+  if (CH.c) CH.c.destroy();
+  CH.c = new Chart(document.getElementById("cc"),{
+    type:"bar",
+    data:{labels, datasets:[{data:vals,
+      backgroundColor: vals.map(v=>v>=90?"rgba(0,229,160,.7)":v>=70?"rgba(255,196,61,.7)":"rgba(255,61,90,.7)"),
+      borderColor:     vals.map(v=>v>=90?"#00e5a0":v>=70?"#ffc43d":"#ff3d5a"),
+      borderWidth:1, borderRadius:4}]},
+    options:{indexAxis:"y", responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>" "+c.raw+"%"}}},
+      scales:{
+        x:{min:0,max:100, grid:{color:"rgba(255,255,255,.05)"}, ticks:{color:"#7a8499",font:{family:"'DM Mono'"},callback:v=>v+"%"}},
+        y:{grid:{display:false}, ticks:{color:"#f0f4ff",font:{family:"'DM Mono'",size:11}}}
+      }
+    }
+  });
+}
+
+// — TURNO —
+function rTurno(s) {
+  let h='<div class="tgrid">';
+  [["Manhã","#ffc43d","☀️"],["Tarde","#0077ff","🌆"]].forEach(([t,c,ic])=>{
+    const d=s.bT[t]||{c:0,nc:0,checks:0}, tot=d.c+d.nc;
+    const pct = tot ? (d.c/tot*100).toFixed(1) : "—";
+    const cor = pct>=90?"var(--grn)":pct>=70?"var(--yel)":"var(--red)";
+    h+=`<div class="tcrd" style="border-color:${c}">
+      <div style="font-family:var(--fh);font-weight:700;font-size:14px;color:${c};margin-bottom:12px">${ic} ${t}</div>
+      <div class="trow"><span class="tl">Checks realizados</span><span>${d.checks}</span></div>
+      <div class="trow"><span class="tl">Itens avaliados</span><span>${tot}</span></div>
+      <div class="trow"><span class="tl">Conformes</span><span style="color:var(--grn)">${d.c}</span></div>
+      <div class="trow"><span class="tl">Não Conformes</span><span style="color:var(--red)">${d.nc}</span></div>
+      <div class="trow"><span class="tl">Conformidade</span>
+        <span style="font-family:var(--fh);font-size:20px;font-weight:800;color:${cor}">${pct}%</span>
+      </div>
+    </div>`;
+  });
+  document.getElementById("turno-b").innerHTML = h + '</div>';
+}
+
+// — EQUIPAMENTOS COM PROBLEMA —
+function rEquip(s) {
+  const sorted = Object.entries(s.bE).filter(([,v])=>v.nc>0).sort((a,b)=>b[1].nc-a[1].nc);
+  if (!sorted.length) {
+    document.getElementById("equip-b").innerHTML='<div style="text-align:center;color:var(--grn);padding:28px;font-family:var(--fh);font-size:14px">✓ Nenhum equipamento com problema!</div>';
+    return;
+  }
+  document.getElementById("equip-b").innerHTML = sorted.map(([eq,v])=>{
+    const tot=v.c+v.nc, pct=tot?(v.nc/tot*100).toFixed(1):0;
+    const fs=[...v.frotas].filter(Boolean).join(", ")||"—";
+    return `<div class="pi">
+      <div>
+        <div class="pn">${eq}</div>
+        <div class="pd">Frotas: ${fs} &nbsp;·&nbsp; ${v.checks} checks &nbsp;·&nbsp; ${pct}% de falha</div>
+      </div>
+      <div class="pc">${v.nc}</div>
+    </div>`;
+  }).join("");
+}
+
+// — ITENS COM FALHA —
+function rItens(s) {
+  const sorted = Object.entries(s.bI).filter(([,v])=>v.nc>0)
+    .map(([n,v])=>({n,nc:v.nc})).sort((a,b)=>b.nc-a.nc).slice(0,15);
+  const h = Math.max(sorted.length*30+60, 180);
+  document.getElementById("ci").parentElement.style.height = h+"px";
+  if (CH.i) CH.i.destroy();
+  if (!sorted.length) return;
+  CH.i = new Chart(document.getElementById("ci"),{
+    type:"bar",
+    data:{labels:sorted.map(x=>x.n), datasets:[{data:sorted.map(x=>x.nc), backgroundColor:"rgba(255,61,90,.65)", borderColor:"#ff3d5a", borderWidth:1, borderRadius:4}]},
+    options:{indexAxis:"y", responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{color:"rgba(255,255,255,.05)"}, ticks:{color:"#7a8499",font:{family:"'DM Mono'"}}},
+        y:{grid:{display:false}, ticks:{color:"#f0f4ff",font:{family:"'DM Mono'",size:10}}}
+      }
+    }
+  });
+}
+
+// — SEMANA —
+function rSemana(s) {
+  if (CH.s) CH.s.destroy();
+  CH.s = new Chart(document.getElementById("cs"),{
+    type:"bar",
+    data:{labels:["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"],
+      datasets:[{data:[0,1,2,3,4,5,6].map(i=>s.bS[i]||0),
+        backgroundColor:"rgba(0,119,255,.55)", borderColor:"#0077ff", borderWidth:1, borderRadius:4}]},
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{grid:{color:"rgba(255,255,255,.05)"}, ticks:{color:"#7a8499",font:{family:"'DM Mono'"}}},
+        x:{grid:{display:false}, ticks:{color:"#f0f4ff",font:{family:"'DM Mono'"}}}
+      }
+    }
+  });
+}
+
+// — TENDÊNCIA DIÁRIA —
+function rTrend(s) {
+  const dias = Object.keys(s.bD).sort().slice(-30);
+  const vals = dias.map(d=>{ const v=s.bD[d], t=v.c+v.nc; return t?(v.c/t*100).toFixed(1):null; });
+  if (CH.t) CH.t.destroy();
+  if (!dias.length) return;
+  CH.t = new Chart(document.getElementById("ct"),{
+    type:"line",
+    data:{labels:dias.map(d=>d.substring(5)),
+      datasets:[{data:vals, borderColor:"#00e5a0", backgroundColor:"rgba(0,229,160,.07)",
+        borderWidth:2, pointRadius:3, pointBackgroundColor:"#00e5a0", tension:.35, fill:true}]},
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{min:0,max:100, grid:{color:"rgba(255,255,255,.05)"}, ticks:{color:"#7a8499",font:{family:"'DM Mono'"},callback:v=>v+"%"}},
+        x:{grid:{display:false}, ticks:{color:"#7a8499",font:{family:"'DM Mono'",size:10},maxRotation:45,autoSkip:true,maxTicksLimit:10}}
+      }
+    }
+  });
+}
+
+// — POR GESTOR —
+function rGestor(s) {
+  const sorted = Object.entries(s.bG)
+    .map(([g,v])=>({g, nc:v.nc, checks:v.checks, colabs:v.colabs.size, pct:v.c+v.nc?(v.c/(v.c+v.nc)*100):0}))
+    .sort((a,b)=>b.pct-a.pct);
+  document.getElementById("gestor-b").innerHTML = sorted.map(r=>{
+    const c = r.pct>=90?"var(--grn)":r.pct>=70?"var(--yel)":"var(--red)";
+    return `<div class="gr">
+      <div>
+        <div class="gn">${r.g}</div>
+        <div class="gs">${r.colabs} colab. &nbsp;·&nbsp; ${r.checks} checks &nbsp;·&nbsp; ${r.nc} Não Conf.</div>
+      </div>
+      <div style="font-family:var(--fh);font-weight:800;font-size:18px;color:${c}">${r.pct.toFixed(1)}%</div>
+    </div>`;
+  }).join("") || '<div style="color:var(--mut);padding:16px">Sem dados</div>';
+}
+
+// — HEATMAP —
+function rHeatmap(s) {
+  const itens  = iCols.filter(i=>s.bI[i]&&s.bI[i].nc>0);
+  const equips = Object.keys(s.bE);
+  if (!itens.length || !equips.length) {
+    document.getElementById("heatmap-b").innerHTML='<div style="color:var(--mut);text-align:center;padding:24px">Sem dados de não conformidades no período</div>';
+    return;
+  }
+  const maxN = Math.max(1,...itens.flatMap(i=>equips.map(e=>s.hm[i]?.[e]||0)));
+  let h=`<table style="border-collapse:collapse;font-size:11px;min-width:100%">
+    <thead><tr><th style="text-align:left;color:var(--mut);padding:5px 10px;font-weight:400;font-size:10px;white-space:nowrap">Item do Checklist</th>`;
+  equips.forEach(e=>{h+=`<th style="text-align:center;color:var(--mut);padding:5px 8px;font-weight:400;font-size:10px;white-space:nowrap">${e}</th>`;});
+  h+=`</tr></thead><tbody>`;
+  itens.forEach(item=>{
+    h+=`<tr><td style="padding:5px 10px;color:var(--txt);white-space:nowrap">${item}</td>`;
+    equips.forEach(equip=>{
+      const n=s.hm[item]?.[equip]||0, ix=n/maxN;
+      const bg = n===0 ? "rgba(255,255,255,.04)" : `rgba(255,${Math.round(61*(1-ix))},${Math.round(90*(1-ix))},${.15+ix*.7})`;
+      h+=`<td style="text-align:center;padding:6px 8px;background:${bg};border-radius:4px;color:${n===0?"var(--mut)":ix>.5?"#fff":"var(--txt)"};font-weight:${n>0?500:400}">${n>0?n:"·"}</td>`;
+    });
+    h+=`</tr>`;
+  });
+  document.getElementById("heatmap-b").innerHTML = h+`</tbody></table>`;
+}
+
+// — TABELA COLABORADORES —
+function rTabela(s) {
+  const sorted = Object.entries(s.bC)
+    .map(([n,v])=>({n,...v, tot:v.c+v.nc, pct:v.c+v.nc?(v.c/(v.c+v.nc)*100):0}))
+    .sort((a,b)=>b.pct-a.pct);
+  document.getElementById("tbody").innerHTML = sorted.map((r,i)=>{
+    const c = r.pct>=90?"#00e5a0":r.pct>=70?"#ffc43d":"#ff3d5a";
+    const m = i===0?"🥇 ":i===1?"🥈 ":i===2?"🥉 ":"";
+    return `<tr>
+      <td style="color:var(--mut)">${i+1}</td>
+      <td style="font-weight:500">${m}${r.n}</td>
+      <td style="color:var(--mut);font-size:11px">${r.gestor}</td>
+      <td>${r.checks}</td>
+      <td style="color:var(--grn)">${r.c}</td>
+      <td style="color:var(--red)">${r.nc}</td>
+      <td><div class="prow">
+        <div class="btrk"><div class="bfil" style="width:${r.pct.toFixed(0)}%;background:${c}"></div></div>
+        <span style="font-family:var(--fh);font-weight:800;font-size:14px;color:${c};min-width:46px;text-align:right">${r.pct.toFixed(1)}%</span>
+      </div></td>
+    </tr>`;
+  }).join("") || '<tr><td colspan="7" style="text-align:center;color:var(--mut);padding:24px">Sem dados</td></tr>';
+}
+
+// — OBSERVAÇÕES —
+function rObs(data) {
+  const com = data.filter(r=>(r[CO]||"").trim().length>1);
+  const sec = document.getElementById("obs-sec");
+  if (!com.length) { sec.style.display="none"; return; }
+  sec.style.display = "block";
+  document.getElementById("obs-b").innerHTML = com.slice(-20).reverse().map(r=>`
+    <div class="oi">
+      <div class="om">${(r[CD]||"").substring(0,10)} &nbsp;·&nbsp; ${(r[CN]||"").trim()} &nbsp;·&nbsp; ${(r[CE]||"").trim()}</div>
+      <div class="ot">${r[CO]}</div>
+    </div>`).join("");
+}
+</script>
+</body>
+</html>
